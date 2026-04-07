@@ -39,3 +39,9 @@ vim.g.contextfree_config = {
     }
 }
 ```
+
+# Alternatives
+
+-  [makefunstuff/cogcog](https://github.com/makefunstuff/cogcog)
+  - supports OpenAI-compatible APIs, and Anthropic
+  - includes a few predefined prompts for more targeted edits
