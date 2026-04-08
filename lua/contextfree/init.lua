@@ -1,7 +1,7 @@
 local M = {}
 
 ---Sends the snippet to the LLM
----@param snippet Snippet
+---@param snippet contextfree.snippet
 ---@returns vim.SystemObj
 function M.send(snippet)
   local provider = require("contextfree.providers").get_from_config(require("contextfree.config").get_current_config())
@@ -10,7 +10,7 @@ end
 
 ---comment
 ---@param mark string
----@return Cursor
+---@return contextfree.cursor
 local function cursor_from_mark(mark)
   local line, col = unpack(vim.api.nvim_buf_get_mark(0, mark))
 

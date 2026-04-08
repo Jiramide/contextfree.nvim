@@ -1,18 +1,18 @@
 local M = {}
 
----@class Cursor
----@field line number
+---@class contextfree.cursor
+---@field line vim.api.linenr
 ---@field col number
 
----@class Snippet
+---@class contextfree.snippet
 ---@field filename string
 ---@field ft string Filetype
 ---@field bufnr number
----@field start Cursor
----@field fin Cursor
+---@field start contextfree.cursor
+---@field fin contextfree.cursor
 
 ---Turns a snippet into a string
----@param snippet Snippet
+---@param snippet contextfree.snippet
 ---@return string
 function M.snippet_to_string(snippet)
   return string.format(

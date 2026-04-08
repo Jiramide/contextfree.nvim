@@ -61,7 +61,7 @@ Include your name in the [name] area as contextfree. Feel free to make new tags 
 ]]
 
 ---Sends a request to the OpenAI API
----@param snippet Snippet
+---@param snippet contextfree.snippet
 ---@return vim.SystemObj
 function openai_provider:send(snippet)
   local data = vim.json.encode({

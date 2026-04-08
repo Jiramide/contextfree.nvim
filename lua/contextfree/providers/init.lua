@@ -26,7 +26,7 @@ function providers.get_from_config(config)
 end
 
 ---@class contextfree.provider
----@field send fun(self: contextfree.provider, snippet: Snippet): vim.SystemObj
+---@field send fun(self: contextfree.provider, snippet: contextfree.snippet): vim.SystemObj
 ---@field on fun(self: contextfree.provider, callback: fun(data: string): nil)
 
 return providers
