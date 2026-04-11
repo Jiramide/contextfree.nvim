@@ -12,7 +12,20 @@ function providers.get_from_config(config)
 end
 
 ---@class contextfree.provider
----@field send fun(self: contextfree.provider, snippet: contextfree.snippet): vim.SystemObj
----@field on fun(self: contextfree.provider, callback: fun(data: string): nil)
+---@field send fun(self: contextfree.provider, snippet: contextfree.snippet): contextfree.provider.pending_request
+
+---@class contextfree.provider.pending_request
+---@field snippet contextfree.snippet
+---@field on_chunk fun(self: contextfree.provider.pending_request, callback: fun(chunk: contextfree.provider.chunk))
+---@field on_finish fun(self: contextfree.provider.pending_request, callback: fun())
+
+---@class contextfree.provider.chunk
+---@field content string
+
+---@class contextfree.provider.content_chunk : contextfree.provider.chunk
+---@field chunk_type "content"
+
+---@class contextfree.provider.reasoning_chunk : contextfree.provider.chunk
+---@field chunk_type "reasoning"
 
 return providers
