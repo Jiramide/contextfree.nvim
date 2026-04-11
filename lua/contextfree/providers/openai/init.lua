@@ -3,12 +3,20 @@
 ---@field model string
 ---@field base_url string
 
+---@class contextfree.openai_provider.chunk : contextfree.provider.chunk
+---@field id string
+---@field current_stage "thinking" | "content"
+---@field content string
+---@field reasoning_content string
+
+local openai_pending_request = require("contextfree.providers.openai.pending_request")
+
 local openai_provider = {}
 openai_provider.__index = openai_provider
 
 ---comment
 ---@param config contextfree.config
----@return contextfree.provider
+---@return contextfree.openai_provider
 function openai_provider.new(config)
   local self = setmetatable({
     api_key = config.model.api_key,
@@ -23,7 +31,7 @@ local OPENAI_SYSTEM_PROMPT = [[
 You are a coding assistant. Your job is to take in a snippet of code and complete it; the prompt and actions you should take should be inferred from the snippet. The request will follow this format:
 
 <request_format>
-[filename:line-start-line-end]
+[filename:line_start-line_end]
 ```lang
 code snippet
 ```
@@ -76,7 +84,7 @@ function openai_provider:send(snippet)
         content = require("contextfree.snippet").snippet_to_string(snippet),
       },
     },
-    stream = false,
+    stream = true,
   })
 
   local cmd = {
@@ -94,14 +102,8 @@ function openai_provider:send(snippet)
     self.base_url .. "/v1/chat/completions",
   }
 
-  local sys_obj = vim.system(cmd, function(obj)
-    print(obj.code)
-    print(obj.stderr)
-    print(obj.stdout)
-    print("done")
-  end)
-
-  return sys_obj
+  local pending_request = openai_pending_request.with_cmd(cmd)
+  return pending_request
 end
 
 return openai_provider
