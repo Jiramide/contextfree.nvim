@@ -14,10 +14,21 @@
 ---@field write fun(self: vim.SystemObj, data: string[] |  string?)
 ---@field is_closing fun(self: vim.SystemObj): boolean
 
----@type fun(behaviour: "error" | "keep" | "force" | fun(key:any, prev_value:any?, value:any): any, ...: table): table
+---@type fun(behaviour: "error" | "keep" | "force" | fun(key:any, prev_value?:any, value:any): any, ...: table): table
 vim.tbl_deep_extend = vim.tbl_deep_extend
 
----@type fun(cmd: string[], on_exit: fun(vim.SystemCompleted)): vim.SystemObj
+---@class vim.system.opts
+---@field cwd? string
+---@field env? table<string, string | number>
+---@field clear_env? boolean
+---@field stdin? string | string[] | boolean
+---@field stdout? fun(err?: string, data?: string) | boolean
+---@field stderr? fun(err?: string, data?: string) | boolean
+---@field text? boolean
+---@field detach? boolean
+
+---@type fun(cmd: string[], on_exit: fun(obj: vim.SystemCompleted)): vim.SystemObj
+---@overload fun(cmd: string[], opts: vim.system.opts, on_exit: fun(obj: vim.SystemCompleted)): vim.SystemObj
 vim.system = vim.system
 
 ---@alias vim.api.bufnr number
