@@ -19,6 +19,14 @@ function requests.coro_over(pending_request, f, ...)
     coroutine.resume(co, chunk)
   end)
 
+  pending_request:on_finish(function()
+    -- fixme(jiramide): should this keep on resuming with nil in case it calls
+    -- `requests.next_chunk` more times than there is chunks (and also enables
+    -- `requests.next_chunk` in generator position to perform `requests.to_gen`
+    -- in a `coro_over`)?
+    coroutine.resume(co, nil)
+  end)
+
   return co
 end
 
