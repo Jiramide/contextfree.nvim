@@ -9,11 +9,20 @@ openai_pending_request.__index = openai_pending_request
 
 ---comment
 ---@param data string
----@return contextfree.provider.chunk
+---@return contextfree.provider.chunk?
 local function parse_as_chunk(data)
   -- todo(jiramide): parse chunks; requires more pre-processing since
   -- chunks aren't necessarily line aligned
-  return data
+  if data == "data: [DONE]" then
+    return nil
+  end
+
+  local json = data:match("data: (.+)")
+  if json == nil then
+    return nil
+  end
+
+  return vim.json.decode(json)
   -- vim.print(data)
   -- if data == "data: [DONE]" then
   --   return nil
@@ -42,21 +51,29 @@ function openai_pending_request.with_cmd(cmd)
         return
       end
 
+      if data == nil then
+        return
+      end
+
+      local last_line_is_incomplete = data:sub(-1) ~= "\n"
+
       -- xxx(jiramide): check whether this is correct; this parsing is pretty brittle and I think it might skip some chunks
       buffer = buffer .. data
       local lines = vim.split(buffer, "\n")
       for i, line in ipairs(lines) do
-        if i == #lines then
+        if last_line_is_incomplete and i == #lines then
           break
         end
 
         if line:match("^data: ") then
           current_sse = current_sse .. line
+        elseif line == "" then
           for _, cb in ipairs(self.on_chunk_callbacks) do
-            local chunk = parse_as_chunk(line)
-            cb(chunk)
+            local chunk = parse_as_chunk(current_sse)
+            if chunk ~= nil then
+              cb(chunk)
+            end
           end
-        elseif data == "" then
           current_sse = ""
         end
       end
@@ -67,6 +84,21 @@ function openai_pending_request.with_cmd(cmd)
       -- todo(jiramide): handle somehow
     end,
   }, function(sys_completed)
+    local lines = vim.split(buffer, "\n")
+    for _, line in ipairs(lines) do
+      if line:match("^data: ") then
+        current_sse = current_sse .. line
+        for _, cb in ipairs(self.on_chunk_callbacks) do
+          local chunk = parse_as_chunk(current_sse)
+          if chunk ~= nil then
+            cb(chunk)
+          end
+        end
+      elseif line == "" then
+        current_sse = ""
+      end
+    end
+
     self.is_finished = true
 
     for _, cb in ipairs(self.on_finish_callbacks) do
