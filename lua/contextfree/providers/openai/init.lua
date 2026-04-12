@@ -1,16 +1,9 @@
+local openai_pending_request = require("contextfree.providers.openai.pending_request")
+
 ---@class contextfree.openai_provider : contextfree.provider
 ---@field api_key string
 ---@field model string
 ---@field base_url string
-
----@class contextfree.openai_provider.chunk : contextfree.provider.chunk
----@field id string
----@field current_stage "thinking" | "content"
----@field content string
----@field reasoning_content string
-
-local openai_pending_request = require("contextfree.providers.openai.pending_request")
-
 local openai_provider = {}
 openai_provider.__index = openai_provider
 
@@ -70,7 +63,7 @@ Include your name in the [name] area as contextfree. Feel free to make new tags 
 
 ---Sends a request to the OpenAI API
 ---@param snippet contextfree.snippet
----@return vim.SystemObj
+---@return contextfree.openai_provider.pending_request
 function openai_provider:send(snippet)
   local data = vim.json.encode({
     model = self.model,

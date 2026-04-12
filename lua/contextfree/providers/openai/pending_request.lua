@@ -1,5 +1,5 @@
 ---@class contextfree.openai_provider.pending_request : contextfree.provider.pending_request
----@field received_chunks contextfree.openai_provider.chunk
+---@field received_chunks contextfree.provider.chunk
 ---@field on_chunk_callbacks fun(chunk: contextfree.provider.chunk)[]
 ---@field on_finish_callbacks fun()[]
 ---@field is_finished boolean
@@ -9,7 +9,7 @@ openai_pending_request.__index = openai_pending_request
 
 ---comment
 ---@param data string
----@return contextfree.openai_provider.chunk
+---@return contextfree.provider.chunk
 local function parse_as_chunk(data)
   -- todo(jiramide): parse chunks; requires more pre-processing since
   -- chunks aren't necessarily line aligned
@@ -33,16 +33,35 @@ function openai_pending_request.with_cmd(cmd)
     sys_obj = nil,
   }, openai_pending_request)
 
+  local buffer = ""
+  local current_sse = ""
+
   self.sys_obj = vim.system(cmd, {
     stdout = function(err, data)
       if err ~= nil then
         return
       end
 
-      for _, cb in ipairs(self.on_chunk_callbacks) do
-        local chunk = parse_as_chunk(data)
-        cb(chunk)
+      -- xxx(jiramide): check whether this is correct; this parsing is pretty brittle and I think it might skip some chunks
+      buffer = buffer .. data
+      local lines = vim.split(buffer, "\n")
+      for i, line in ipairs(lines) do
+        if i == #lines then
+          break
+        end
+
+        if line:match("^data: ") then
+          current_sse = current_sse .. line
+          for _, cb in ipairs(self.on_chunk_callbacks) do
+            local chunk = parse_as_chunk(line)
+            cb(chunk)
+          end
+        elseif data == "" then
+          current_sse = ""
+        end
       end
+
+      buffer = lines[#lines]
     end,
     stderr = function(err, data)
       -- todo(jiramide): handle somehow
