@@ -25,7 +25,7 @@ function M.operatorfunc(type)
   local start_cursor = cursor_from_mark("[")
   local end_cursor = cursor_from_mark("]")
 
-  local bufnr = 0
+  local bufnr = vim.api.nvim_get_current_buf()
   local buffer_name = vim.api.nvim_buf_get_name(bufnr)
 
   M.send({
@@ -48,7 +48,7 @@ function M.visual()
   -- note(jiramide): re-enter old selection
   vim.cmd("normal! gv")
 
-  local bufnr = 0
+  local bufnr = vim.api.nvim_get_current_buf()
   local buffer_name = vim.api.nvim_buf_get_name(bufnr)
 
   M.send({

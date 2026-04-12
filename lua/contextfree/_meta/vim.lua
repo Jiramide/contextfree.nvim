@@ -54,3 +54,6 @@ vim.cmd = vim.cmd
 
 ---@type fun(bufnr: vim.api.bufnr, start: vim.api.linenr, end: vim.api.linenr, strict_indexing: boolean): string[]
 vim.api.nvim_buf_get_lines = vim.api.nvim_buf_get_lines
+
+---@type fun(): vim.api.bufnr
+vim.api.nvim_get_current_buf = vim.api.nvim_get_current_buf
